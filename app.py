@@ -202,13 +202,13 @@ if "processed_image" in st.session_state:
     image = st.session_state["processed_image"]
     face_box = None
 
-        target_width, target_height = 480, 640
-        image_width, image_height = image.size
-        base_scale = max(target_width / image_width, target_height / image_height)
+    target_width, target_height = 480, 640
+    image_width, image_height = image.size
+    base_scale = max(target_width / image_width, target_height / image_height)
 
-        recommended_zoom = 125
-        auto_horizontal = 50
-        auto_vertical = 50
+    recommended_zoom = 125
+    auto_horizontal = 50
+    auto_vertical = 50
     
     st.markdown("### Position your photograph")
 
