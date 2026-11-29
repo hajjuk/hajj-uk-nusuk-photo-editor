@@ -3,5 +3,5 @@ rembg
 Pillow
 numpy==1.26.4
 qrcode
-mediapipe==0.10.21
+mediapipe
 onnxruntime
