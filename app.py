@@ -3,26 +3,6 @@ from PIL import Image
 from rembg import remove
 import io
 import qrcode
-import numpy as np
-import mediapipe as mp
-
-# -----------------------------
-# Face detector
-# -----------------------------
-@st.cache_resource
-def load_face_detector():
-    options = mp.tasks.vision.FaceDetectorOptions(
-        base_options=mp.tasks.BaseOptions(model_asset_path="face_detector.tflite")
-    )
-    return mp.tasks.vision.FaceDetector.create_from_options(options)
-
-def detect_face(image):
-    image_rgb = np.array(image.convert("RGB"))
-    mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=image_rgb)
-    result = load_face_detector().detect(mp_image)
-    if result.detections:
-        return result.detections[0].bounding_box
-    return None
 
 # -----------------------------
 # HAJJ UK - NUSUK PHOTO EDITOR
@@ -220,7 +200,7 @@ if selected_photo:
 
 if "processed_image" in st.session_state:
     image = st.session_state["processed_image"]
-    face_box = detect_face(image)
+    face_box = None
 
     recommended_zoom = 125
     auto_horizontal = 50
@@ -230,40 +210,11 @@ if "processed_image" in st.session_state:
     target_width, target_height = 480, 640
     image_width, image_height = image.size
     base_scale = max(target_width / image_width, target_height / image_height)
-
-    if face_box:
-        st.info("Face detected! Automatic framing has been calculated. You can fine-tune it using the sliders.")
-        # Aim for a moderate face size and place its centre slightly below the upper third,
-        # leaving breathing room above the head while retaining the shoulders.
-        target_face_height = 220
-        scaled_face_height = face_box.height * base_scale
-        if scaled_face_height > 0:
-            recommended_zoom = int(round((target_face_height / scaled_face_height) * 100))
-        recommended_zoom = max(50, min(200, recommended_zoom))
-
-        auto_scale = base_scale * (recommended_zoom / 100)
-        scaled_width = int(image_width * auto_scale)
-        scaled_height = int(image_height * auto_scale)
-        face_center_x = (face_box.origin_x + face_box.width / 2) * auto_scale
-        face_center_y = (face_box.origin_y + face_box.height / 2) * auto_scale
-        max_x = max(0, scaled_width - target_width)
-        max_y = max(0, scaled_height - target_height)
-
-        # Keep the detected face horizontally centred and position it at 30% of frame height.
-        # Clamp the crop to the available image area, then convert to slider percentages.
-        target_face_center_y = target_height * 0.32
-        desired_crop_x = max(0, min(max_x, face_center_x - target_width / 2))
-        desired_crop_y = max(0, min(max_y, face_center_y - target_face_center_y))
-
-        if max_x > 0:
-            auto_horizontal = int(round((desired_crop_x / max_x) * 100))
-            auto_horizontal = max(0, min(100, auto_horizontal))
-        # Keep vertical positioning at the user's preferred default of 50%.
-        # The slider remains fully adjustable from 0 to 100.
-        auto_vertical = 50
-    else:
-        st.warning("No face detected. Please ensure your face is clearly visible in the photograph.")
-
+    
+    recommended_zoom = 125
+    auto_horizontal = 50
+    auto_vertical = 50
+    
     st.markdown("### Position your photograph")
 
     # Apply automatic framing values once for each newly processed photo.
