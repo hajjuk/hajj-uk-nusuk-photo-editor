@@ -1,8 +1,8 @@
 streamlit
 rembg
 Pillow
-numpy
-opencv-python-headless
+numpy==1.26.4
 qrcode
-mediapipe
+mediapipe==0.10.21
 onnxruntime
+opencv-contrib-python==4.10.0.84
