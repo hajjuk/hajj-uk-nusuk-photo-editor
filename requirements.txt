@@ -1,0 +1,7 @@
+
+streamlit
+rembg
+Pillow
+numpy
+opencv-python-headless
+qrcode
