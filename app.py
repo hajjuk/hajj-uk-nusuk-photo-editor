@@ -200,7 +200,7 @@ if selected_photo:
 
 if "processed_image" in st.session_state:
     image = st.session_state["processed_image"]
-        face_box = None
+    face_box = None
 
         target_width, target_height = 480, 640
         image_width, image_height = image.size
