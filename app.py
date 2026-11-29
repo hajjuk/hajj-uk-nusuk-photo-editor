@@ -1,5 +1,5 @@
 import streamlit as st
-from PIL import Image
+from PIL import Image, ImageOps
 from rembg import remove
 import io
 import qrcode
@@ -182,7 +182,7 @@ else:
     )
 
 if selected_photo:
-    original = Image.open(selected_photo).convert("RGB")
+    original = ImageOps.exif_transpose(Image.open(selected_photo)).convert("RGB")
 
     st.markdown("### Original photograph")
     st.image(original, width=300)
