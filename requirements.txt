@@ -1,7 +1,8 @@
 streamlit
-rembg
+rembg[cpu]
 Pillow
 numpy
 opencv-python-headless
 qrcode
+mediapipe==0.10.21
 onnxruntime
