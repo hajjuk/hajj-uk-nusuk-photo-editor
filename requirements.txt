@@ -5,4 +5,3 @@ numpy==1.26.4
 qrcode
 mediapipe==0.10.21
 onnxruntime
-opencv-contrib-python-headless==4.10.0.84
