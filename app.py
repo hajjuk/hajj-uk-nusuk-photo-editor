@@ -5,14 +5,49 @@ import io
 import qrcode
 import numpy as np
 import os
+import cv2
+from types import SimpleNamespace
 
 # -----------------------------
 # Face detector
-# -----------------------------
-# Face detector
 # ------------------------------
+@st.cache_resource
+def load_face_detector():
+    model_path = "face_detection_yunet_2023mar.onnx"
+    return cv2.FaceDetectorYN.create(
+        model_path,
+        "",
+        (320, 320),
+        0.6,
+        0.3,
+        5000
+    )
+
 def detect_face(image):
-    return None
+    try:
+        image_np = np.array(image.convert("RGB"))
+        image_bgr = cv2.cvtColor(image_np, cv2.COLOR_RGB2BGR)
+
+        detector = load_face_detector()
+        detector.setInputSize((image_bgr.shape[1], image_bgr.shape[0]))
+
+        _, faces = detector.detect(image_bgr)
+
+        if faces is not None and len(faces) > 0:
+            face = max(faces, key=lambda f: f[2] * f[3])
+
+            return SimpleNamespace(
+                origin_x=int(face[0]),
+                origin_y=int(face[1]),
+                width=int(face[2]),
+                height=int(face[3])
+            )
+
+        return None
+
+    except Exception as e:
+        st.warning(f"Automatic face detection unavailable: {e}")
+        return None
 
 # -----------------------------
 # HAJJ UK - NUSUK PHOTO EDITOR
