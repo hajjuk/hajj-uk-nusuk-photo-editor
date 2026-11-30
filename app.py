@@ -4,7 +4,6 @@ from rembg import remove
 import io
 import qrcode
 import numpy as np
-import mediapipe as mp
 import os
 
 # -----------------------------
