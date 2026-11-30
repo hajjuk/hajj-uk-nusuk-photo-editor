@@ -182,7 +182,7 @@ st.write("We'll remove the background, replace it with white and prepare your im
 st.info("Final image: 480 × 640 pixels | JPEG | Under 1 MB")
 
 st.markdown("### Choose your photograph")
-st.info("For best results when taking your selfie:\n\n- Face the camera straight-on.\n- Ensure your face is clearly visible.\n- Use good lighting, preferably natural light.\n- Keep your head and shoulders in the frame.\n- Avoid hats, glasses and shadows across your face.")
+st.info("Photo guidelines for the best results:\n\n- Face the camera straight-on.\n- Ensure your face is clearly visible.\n- Use good lighting, preferably natural light.\n- Keep your head and shoulders in the frame.\n- Avoid hats, glasses and shadows across your face.")
 st.markdown(
     "<p style='text-align:center;'>Choose an option</p>",
     unsafe_allow_html=True
