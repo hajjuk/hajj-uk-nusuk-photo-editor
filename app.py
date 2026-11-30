@@ -261,10 +261,10 @@ if "processed_image" in st.session_state:
         # Aim for a moderate face size and place its centre slightly below the upper third,
         # leaving breathing room above the head while retaining the shoulders.
         target_face_height = 180
-scaled_face_height = face_box.height * base_scale
-if scaled_face_height > 0:
-    recommended_zoom = int(round((target_face_height / scaled_face_height) * 100))
-recommended_zoom = max(80, min(160, recommended_zoom))
+        scaled_face_height = face_box.height * base_scale
+    if scaled_face_height > 0:
+        recommended_zoom = int(round((target_face_height / scaled_face_height) * 100))
+        recommended_zoom = max(80, min(160, recommended_zoom))
 
         auto_scale = base_scale * (recommended_zoom / 100)
         scaled_width = int(image_width * auto_scale)
