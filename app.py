@@ -249,7 +249,7 @@ if "processed_image" in st.session_state:
 
     recommended_zoom = 125
     auto_horizontal = 50
-    auto_vertical = 70
+    auto_vertical = 50
 
     # Face-guided automatic framing defaults
     target_width, target_height = 480, 640
