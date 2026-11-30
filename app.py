@@ -205,16 +205,11 @@ with centre_col:
 selected_photo = None
 
 if photo_method == "📷 Take a Selfie":
-    st.caption(
-        "Position yourself facing the camera, with your face clearly visible "
-        "and good lighting."
-    )
+    
     selected_photo = st.camera_input("Take your selfie")
 
 else:
-    st.caption(
-        "Choose a clear photograph from your device. JPG, JPEG, PNG or WEBP."
-    )
+   
 st.info("For best results, upload a portrait selfie or photograph taken straight-on, with your face clearly visible, good lighting and your head and shoulders in the frame. Avoid distant, full-body photographs or images taken at an angle.")    
 selected_photo = st.file_uploader(
         "Choose photograph",
