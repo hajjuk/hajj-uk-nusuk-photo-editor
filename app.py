@@ -178,17 +178,11 @@ st.markdown("""
 st.divider()
 
 st.markdown("### Prepare your passport photograph")
-st.write("Take a selfie using your phone or Upload your photograph below. We'll remove the background, replace it with white and prepare your image.")
+st.write("We'll remove the background, replace it with white and prepare your image.")
 st.info("Final image: 480 × 640 pixels | JPEG | Under 1 MB")
 
 st.markdown("### Choose your photograph")
-
-st.write(
-    "Take a selfie using your phone, or select an existing photograph "
-    "from your device."
-)
-
-
+st.info("For best results when taking your selfie:\n\n- Face the camera straight-on.\n- Ensure your face is clearly visible.\n- Use good lighting, preferably natural light.\n- Keep your head and shoulders in the frame.\n- Avoid hats, glasses and shadows across your face.")
 st.markdown(
     "<p style='text-align:center;'>Choose an option</p>",
     unsafe_allow_html=True
