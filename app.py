@@ -9,27 +9,9 @@ import os
 # -----------------------------
 # Face detector
 # -----------------------------
-@st.cache_resource
-def load_face_detector():
-    model_path = "face_detector.tflite"
-    if not os.path.exists(model_path):
-        raise FileNotFoundError("face_detector.tflite is missing from the repository root.")
-    options = mp.tasks.vision.FaceDetectorOptions(
-        base_options=mp.tasks.BaseOptions(model_asset_path=model_path)
-    )
-    return mp.tasks.vision.FaceDetector.create_from_options(options)
-
+# Face detector
+# ------------------------------
 def detect_face(image):
-    # Detection is optional: the editor must still work if it fails.
-    try:
-        image_rgb = np.array(image.convert("RGB"))
-        mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=image_rgb)
-        result = load_face_detector().detect(mp_image)
-        if result.detections:
-            detection = max(result.detections, key=lambda d: d.bounding_box.width * d.bounding_box.height)
-            return detection.bounding_box
-    except Exception as e:
-        st.warning(f"Automatic face detection unavailable: {e}")
     return None
 
 # -----------------------------
