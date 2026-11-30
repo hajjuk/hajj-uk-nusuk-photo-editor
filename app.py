@@ -283,7 +283,7 @@ if "processed_image" in st.session_state:
         if max_x > 0:
             auto_horizontal = int(round((desired_crop_x / max_x) * 100))
             auto_horizontal = max(0, min(100, auto_horizontal))
-        auto_vertical = 70
+        auto_vertical = 50
       
     st.markdown("### Position your photograph")
 
