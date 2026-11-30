@@ -210,11 +210,11 @@ if photo_method == "📷 Take a Selfie":
 
 else:
    
-st.info("For best results, upload a portrait selfie or photograph taken straight-on, with your face clearly visible, good lighting and your head and shoulders in the frame. Avoid distant, full-body photographs or images taken at an angle.")    
-selected_photo = st.file_uploader(
+        st.info("For best results, upload a portrait selfie or photograph taken straight-on, with your face clearly visible, good lighting and your head and shoulders in the frame. Avoid distant, full-body photographs or images taken at an angle.")    
+        selected_photo = st.file_uploader(
         "Choose photograph",
         type=["jpg", "jpeg", "png", "webp"]
-    )
+        )
 
 if selected_photo:
     original = Image.open(selected_photo).convert("RGB")
