@@ -260,7 +260,7 @@ if "processed_image" in st.session_state:
         st.info("Face detected! Automatic framing has been calculated. You can fine-tune it using the sliders.")
         # Aim for a moderate face size and place its centre slightly below the upper third,
         # leaving breathing room above the head while retaining the shoulders.
-        target_face_height = 150
+        target_face_height = 130
         scaled_face_height = face_box.height * base_scale
         if scaled_face_height > 0:
             recommended_zoom = int(round((target_face_height / scaled_face_height) * 100))
