@@ -358,7 +358,7 @@ if "processed_image" in st.session_state:
     st.success("Photograph prepared successfully!")
     st.write("Image dimensions: 480 × 640 pixels")
     st.write(f"File size: {file_size / 1024:.1f} KB")
-
+    st.info("Please check your photo against the examples below. Use the adjustment sliders if needed before downloading.")
     st.download_button(
         label="Download passport photograph",
         data=output.getvalue(),
