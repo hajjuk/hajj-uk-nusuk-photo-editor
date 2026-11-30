@@ -222,7 +222,7 @@ else:
         "Choose a clear photograph from your device. JPG, JPEG, PNG or WEBP."
     )
 st.info("For best results, upload a portrait selfie or photograph taken straight-on, with your face clearly visible, good lighting and your head and shoulders in the frame. Avoid distant, full-body photographs or images taken at an angle.")    
-    selected_photo = st.file_uploader(
+selected_photo = st.file_uploader(
         "Choose photograph",
         type=["jpg", "jpeg", "png", "webp"]
     )
