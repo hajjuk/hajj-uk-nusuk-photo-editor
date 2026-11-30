@@ -283,15 +283,8 @@ if "processed_image" in st.session_state:
         if max_x > 0:
             auto_horizontal = int(round((desired_crop_x / max_x) * 100))
             auto_horizontal = max(0, min(100, auto_horizontal))
-        if max_y > 0:
-            auto_vertical = int(round((desired_crop_y / max_y) * 100))
-            auto_vertical = max(0, min(100, auto_vertical))
-        else:
-            # When no vertical crop is needed, default to centre padding.
-            auto_vertical = 50
-    else:
-        st.warning("No face detected. Please ensure your face is clearly visible in the photograph.")
-
+        auto_vertical = 70
+      
     st.markdown("### Position your photograph")
 
     # Apply automatic framing values once for each newly processed photo.
