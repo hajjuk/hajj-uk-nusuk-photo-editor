@@ -4,3 +4,4 @@ Pillow
 numpy==1.26.4
 qrcode
 onnxruntime
+opencv-python-headless
