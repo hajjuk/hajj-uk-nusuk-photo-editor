@@ -220,6 +220,8 @@ if selected_photo:
     original = Image.open(selected_photo).convert("RGB")
 
     st.markdown("### Original photograph")
+
+    with st.container(horizontal_alignment="center"):
     st.image(original, width=300)
     if st.button("Remove background and prepare photo", type="primary"):
         with st.spinner("Processing your photograph..."):
