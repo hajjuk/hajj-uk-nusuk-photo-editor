@@ -177,11 +177,11 @@ st.markdown("""
 """, unsafe_allow_html=True)
 st.divider()
 
-st.markdown("### Prepare your passport photograph")
-st.write("We'll remove the background, replace it with white and prepare your image.")
+st.markdown("### Prepare your photograph")
+st.write("We'll remove the background, replace it with white and prepare your image for NUSUK.")
 st.info("Final image: 480 × 640 pixels | JPEG | Under 1 MB")
 
-st.markdown("### Choose your photograph")
+st.markdown("### Select your photograph")
 st.info("Photo guidelines for the best results:\n\n- Face the camera straight-on.\n- Ensure your face is clearly visible.\n- Use good lighting, preferably natural light.\n- Keep your head and shoulders in the frame.\n- Avoid hats, glasses and shadows across your face.")
 st.markdown(
     "<p style='text-align:center;'>Choose an option</p>",
