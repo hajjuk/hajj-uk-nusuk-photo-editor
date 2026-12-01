@@ -276,7 +276,7 @@ if "processed_image" in st.session_state:
         auto_vertical = 50
       
     st.markdown("### Position your photograph")
-
+    st.caption("Your photo has been automatically positioned. Use the sliders below if you need to make adjustments.")
     # Apply automatic framing values once for each newly processed photo.
     # Widget keys then preserve the user's manual adjustments on reruns.
     if st.session_state.get("reset_framing_controls", False):
