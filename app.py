@@ -333,8 +333,8 @@ if "processed_image" in st.session_state:
     final_image = canvas
 
     st.markdown("### Photo preview")
-    st.image(final_image, width=300)
-
+    with st.container(horizontal_alignment="center"):
+         st.image(final_image, width=300)
     # Compress JPEG to below 1 MB
     quality = 100
     while True:
