@@ -1,0 +1,489 @@
+import streamlit as st
+from PIL import Image
+from rembg import remove
+import io
+import qrcode
+import numpy as np
+import os
+import cv2
+from types import SimpleNamespace
+
+# -----------------------------
+# Face detector
+# ------------------------------
+@st.cache_resource
+def load_face_detector():
+    model_path = "face_detection_yunet_2023mar.onnx"
+    return cv2.FaceDetectorYN.create(
+        model_path,
+        "",
+        (320, 320),
+        0.6,
+        0.3,
+        5000
+    )
+
+def detect_face(image):
+    try:
+        image_np = np.array(image.convert("RGB"))
+        image_bgr = cv2.cvtColor(image_np, cv2.COLOR_RGB2BGR)
+
+        detector = load_face_detector()
+        detector.setInputSize((image_bgr.shape[1], image_bgr.shape[0]))
+
+        _, faces = detector.detect(image_bgr)
+
+        if faces is not None and len(faces) > 0:
+            face = max(faces, key=lambda f: f[2] * f[3])
+
+            return SimpleNamespace(
+                origin_x=int(face[0]),
+                origin_y=int(face[1]),
+                width=int(face[2]),
+                height=int(face[3])
+            )
+
+        return None
+
+    except Exception as e:
+        st.warning(f"Automatic face detection unavailable: {e}")
+        return None
+
+# -----------------------------
+# HAJJ UK - NUSUK PHOTO EDITOR
+# -----------------------------
+st.set_page_config(
+    page_title="HAJJ 2027 NUSUK Photo Editor",
+    page_icon="📷",
+    layout="centered"
+)
+
+WHATSAPP_LINK = "https://chat.whatsapp.com/LtJPCiDUdxE1tMcqDq3Wmn"
+
+st.markdown("""
+<style>
+.stApp {
+    background-color: #F5F7F6;
+}
+h1, h2, h3, h4, h5, h6, p, label, caption {
+    text-align: center !important;
+}
+.stMarkdown, .stText, .stCaption {
+    text-align: center;
+}
+[data-testid="stAlert"] {
+    text-align: center;
+}
+[data-testid="stRadio"] label {
+    justify-content: center;
+}
+[data-testid="stImage"] {
+    text-align: center;
+}
+.app-header {
+    text-align: center;
+    padding: 24px 18px 26px;
+    margin: 0 auto 22px auto;
+    background: linear-gradient(135deg, #103D35 0%, #185447 100%);
+    border-radius: 18px;
+    box-shadow: 0 5px 18px rgba(16, 61, 53, 0.10);
+}
+.app-header .eyebrow {
+    color: #E2C77E;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin: 0 0 7px 0;
+}
+.app-header h1 {
+    color: #FFFFFF;
+    font-size: 34px;
+    font-weight: 800;
+    margin: 0 auto 4px auto;
+    text-align: center;
+}
+.app-header h2 {
+    color: #FFFFFF;
+    font-size: 23px;
+    font-weight: 500;
+    margin: 0 auto 10px auto;
+    text-align: center;
+}
+.app-header .brandline {
+    color: #E2C77E;
+    font-size: 13px;
+    margin: 0 auto;
+}
+.intro-title {
+    color: #173F36;
+    font-size: 26px;
+    font-weight: 700;
+    text-align: center;
+    margin: 8px 0 8px 0;
+}
+.intro-copy {
+    color: #475569;
+    font-size: 16px;
+    text-align: center;
+    line-height: 1.55;
+    margin-bottom: 18px;
+}
+.requirement-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8E5;
+    border-radius: 14px;
+    padding: 14px 12px;
+    margin: 10px 0 22px 0;
+    text-align: center;
+}
+.requirement-card .requirement-title {
+    color: #123D35;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+.requirement-items {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+.requirement-pill {
+    background: #F0F5F2;
+    color: #123D35;
+    border: 1px solid #DDE9E2;
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 13px;
+}
+.photo-guidance {
+    background: #FFFFFF;
+    border: 1px solid #E2E8E5;
+    border-radius: 14px;
+    padding: 16px 18px;
+    text-align: left;
+    margin: 10px 0 14px 0;
+}
+.photo-guidance-title {
+    color: #123D35;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 10px;
+}
+.photo-guidance ul {
+    color: #334155;
+    padding-left: 22px;
+    margin: 0;
+    line-height: 1.7;
+}
+div[data-testid="stRadio"] {
+    margin-top: 10px;
+    margin-bottom: 20px;
+}
+div[data-testid="stRadio"] label {
+    padding: 8px 12px;
+    border-radius: 10px;
+}
+div[data-testid="stCameraInput"] {
+    margin-top: 10px;
+    border-radius: 12px;
+    overflow: hidden;
+}
+div.stButton > button[kind="primary"] {
+    width: 100%;
+    border-radius: 12px;
+    min-height: 50px;
+    font-weight: 600;
+}
+@media (max-width: 640px) {
+    .app-header {
+        padding: 20px 12px;
+        border-radius: 14px;
+    }
+    .app-header h1 {
+        font-size: 30px;
+    }
+    .app-header h2 {
+        font-size: 20px;
+    }
+    .intro-title {
+        font-size: 22px;
+    }
+}
+</style>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+<div class="app-header">
+    <p class="eyebrow">HAJJ UK</p>
+    <h1>HAJJ 2027</h1>
+    <h2>NUSUK Photo Preparation</h2>
+    <p class="brandline">A HAJJ UK Service</p>
+</div>
+""", unsafe_allow_html=True)
+
+st.markdown('<div class="intro-title">Prepare your NUSUK photograph</div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="intro-copy">Prepare your photograph for Hajj 2027 registration. '
+    'We will remove the background and create a clean white backdrop.</div>',
+    unsafe_allow_html=True
+)
+st.markdown("""
+<div class="requirement-card">
+    <div class="requirement-title">Your photo will be prepared to meet these specifications</div>
+    <div class="requirement-items">
+        <span class="requirement-pill">480 × 640 pixels</span>
+        <span class="requirement-pill">JPEG format</span>
+        <span class="requirement-pill">Under 1 MB</span>
+        <span class="requirement-pill">White background</span>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+
+st.markdown("### Select your photograph")
+st.info("Photo guidelines for the best results:\n\n- Face the camera straight-on.\n- Ensure your face is clearly visible.\n- Use good lighting, preferably natural light.\n- Keep your head and shoulders in the frame.\n- Avoid hats, glasses and shadows across your face.")
+st.markdown(
+    "<p style='text-align:center;'>Choose an option</p>",
+    unsafe_allow_html=True
+)
+
+left_col, centre_col, right_col = st.columns([1, 3, 1])
+
+with centre_col:
+    radio_left, radio_middle, radio_right = st.columns([1, 3, 1])
+
+    with radio_middle:
+        photo_method = st.radio(
+            "Choose an option",
+            ["📷 Take a Selfie", "📁 Upload from Device"],
+            horizontal=True,
+            label_visibility="collapsed"
+        )
+
+
+selected_photo = None
+
+if photo_method == "📷 Take a Selfie":
+    
+    selected_photo = st.camera_input("Take your selfie")
+
+else:
+    selected_photo = st.file_uploader(
+        "Choose photograph",
+        type=["jpg", "jpeg", "png", "webp"]
+    )
+
+if selected_photo:
+    original = Image.open(selected_photo).convert("RGB")
+
+    st.markdown("### Original photograph")
+
+    with st.container(horizontal_alignment="center"):
+        st.image(original, width=300)
+        if st.button("Remove background and prepare photo", type="primary"):
+            with st.spinner("Processing your photograph..."):
+                original_bytes = io.BytesIO()
+                original.save(original_bytes, format="PNG")
+                processed = remove(original_bytes.getvalue())
+                rgba_image = Image.open(io.BytesIO(processed)).convert("RGBA")
+                white_background = Image.new("RGBA", rgba_image.size, (255, 255, 255, 255))
+                white_background.alpha_composite(rgba_image)
+                st.session_state["processed_image"] = white_background.convert("RGB")
+                # Reset framing controls whenever a new photo is processed
+                st.session_state["reset_framing_controls"] = True
+
+if "processed_image" in st.session_state:
+    image = st.session_state["processed_image"]
+    face_box = detect_face(image)
+
+    recommended_zoom = 125
+    auto_horizontal = 50
+    auto_vertical = 50
+
+    # Face-guided automatic framing defaults
+    target_width, target_height = 480, 640
+    image_width, image_height = image.size
+    base_scale = max(target_width / image_width, target_height / image_height)
+
+    if face_box:
+        st.info("Face detected! Automatic framing has been calculated. You can fine-tune it using the sliders.")
+        target_face_height = 220
+        scaled_face_height = face_box.height * base_scale
+        if scaled_face_height > 0:
+            recommended_zoom = int(round((target_face_height / scaled_face_height) * 100))
+            recommended_zoom = max(80, min(160, recommended_zoom))
+
+            auto_scale = base_scale * (recommended_zoom / 100)
+            scaled_width = int(image_width * auto_scale)
+            scaled_height = int(image_height * auto_scale)
+            face_center_x = (face_box.origin_x + face_box.width / 2) * auto_scale
+            max_x = max(0, scaled_width - target_width)
+            target_face_center_y = target_height * 0.32
+            desired_crop_x = max(0, min(max_x, face_center_x - target_width / 2))
+            if max_x > 0:
+                auto_horizontal = int(round((desired_crop_x / max_x) * 100))
+                auto_horizontal = max(0, min(100, auto_horizontal))
+    else:
+        st.warning("No face detected. You can still use the sliders to adjust your photograph.")
+
+    st.markdown("### Position your photograph")
+    st.caption("Your photo has been automatically positioned. Use the sliders below if you need to make adjustments.")
+    # Apply automatic framing values once for each newly processed photo.
+    # Widget keys then preserve the user's manual adjustments on reruns.
+    if st.session_state.get("reset_framing_controls", False):
+        st.session_state["photo_horizontal"] = auto_horizontal
+        st.session_state["photo_vertical"] = auto_vertical
+        st.session_state["photo_zoom"] = recommended_zoom
+        st.session_state["reset_framing_controls"] = False
+
+    horizontal = st.slider("Horizontal positioning", 0, 100, key="photo_horizontal")
+    vertical = st.slider("Vertical positioning", 0, 100, key="photo_vertical")
+    zoom = st.slider("Zoom", 50, 200, key="photo_zoom")
+
+    # Resize image according to zoom
+    scale = base_scale * (zoom / 100)
+    resized_width = max(1, int(image_width * scale))
+    resized_height = max(1, int(image_height * scale))
+    resized = image.resize((resized_width, resized_height), Image.Resampling.LANCZOS)
+
+    # Calculate crop or padding independently for each dimension
+    max_x = max(0, resized_width - target_width)
+    max_y = max(0, resized_height - target_height)
+
+    # Horizontal handling
+    if resized_width >= target_width:
+        source_left = int(max_x * horizontal / 100)
+        destination_x = 0
+        crop_width = target_width
+    else:
+        source_left = 0
+        destination_x = int((target_width - resized_width) * horizontal / 100)
+        crop_width = resized_width
+
+    # Vertical handling
+    if resized_height >= target_height:
+        source_top = int(max_y * vertical / 100)
+        destination_y = 0
+        crop_height = target_height
+    else:
+        source_top = 0
+        destination_y = int((target_height - resized_height) * vertical / 100)
+        crop_height = resized_height
+
+    # Create white background and place the photograph correctly
+    canvas = Image.new("RGB", (target_width, target_height), (255, 255, 255))
+
+    cropped_image = resized.crop((
+        source_left,
+        source_top,
+        source_left + crop_width,
+        source_top + crop_height
+    ))
+
+    canvas.paste(cropped_image, (destination_x, destination_y))
+    final_image = canvas
+
+    st.markdown("### Photo preview")
+    with st.container(horizontal_alignment="center"):
+         st.image(final_image, width=300)
+    # Compress JPEG to below 1 MB
+    quality = 100
+    while True:
+        output = io.BytesIO()
+        final_image.save(output, format="JPEG", quality=quality, optimize=True, subsampling=0)
+        if output.tell() < 950000 or quality <= 20:
+            break
+        quality -= 5
+
+    file_size = output.tell()
+    jpeg_bytes = output.getvalue()
+    st.success("Your photograph is ready for NUSUK!")
+
+    st.write("**Image size:** 480 × 640 pixels")
+    st.write(f"**File size:** {file_size / 1024:.1f} KB")
+
+    st.info("Please review your photograph against the Nusuk requirements below. If needed, use the adjustment sliders before downloading.")
+    with st.container(horizontal_alignment="center"):
+        st.download_button(
+            label="Download NUSUK Photograph",
+            data=jpeg_bytes,
+            file_name="hajj_nusuk_photo.jpg",
+            mime="image/jpeg",
+            type="primary"
+        )
+
+st.divider()
+
+st.markdown("### NUSUK Photo Requirements")
+
+with st.container(horizontal_alignment="center"):
+    st.image("mens_photo_requirements.png", caption="Men's Photo Requirements", width=550)
+
+with st.container(horizontal_alignment="center"):
+    st.image("womens_photo_requirements.png", caption="Women's Photo Requirements", width=550)
+st.divider()
+st.markdown("### Hajj 2027 Support & Guidance")
+st.write("For Hajj 2027 support and guidance, join the HAJJ UK WhatsApp group.")
+st.markdown(f"[Join the Hajj 2027 WhatsApp Group]({WHATSAPP_LINK})")
+
+qr_image = qrcode.make(WHATSAPP_LINK)
+qr_buffer = io.BytesIO()
+qr_image.save(qr_buffer, format="PNG")
+import base64
+
+qr_base64 = base64.b64encode(qr_buffer.getvalue()).decode()
+
+st.markdown(
+    f"""
+    <div style="width:100%; display:flex; flex-direction:column; align-items:center;">
+        <img src="data:image/png;base64,{qr_base64}" width="200">
+        <p style="text-align:center; color:#777; margin-top:15px;">
+            Scan the QR code to join the Hajj 2027 WhatsApp group.
+        </p>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
+
+st.divider()
+
+with open("hajj_uk_logo.png", "rb") as logo_file:
+    logo_base64 = base64.b64encode(logo_file.read()).decode()
+
+st.markdown(
+    "<div style='text-align:center; padding-top:20px;'>"
+    "<p style='color:#B39164; font-size:14px; font-weight:600;'>"
+    "A HAJJ UK Service"
+    "</p></div>",
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    f"""
+    <div style="text-align:center; width:100%;">
+        <img src="data:image/png;base64,{logo_base64}"
+             width="150"
+             style="display:block; margin:0 auto;">
+    </div>
+    """,
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    """
+    <div style="text-align:center;">
+        <p style="color:#765A3D; font-size:12px; margin:3px 0;">
+            HAJJ UK · Hajj 2027
+        </p>
+        <p style="color:#B39164; font-size:12px; margin:3px 0;">
+            Nusuk Photo Preparation Tool
+        </p>
+        <p style="color:#777777; font-size:12px; margin-top:12px;">
+            Supporting pilgrims on their journey to Hajj 2027.
+        </p>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
