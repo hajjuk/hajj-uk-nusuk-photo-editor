@@ -346,9 +346,9 @@ if "processed_image" in st.session_state:
             break
         quality -= 5
 
-    file_size = output.tell()
-    jpeg_bytes = output.getvalue()
-    st.success("Your photograph is ready for NUSUK!")
+file_size = output.tell()
+jpeg_bytes = output.getvalue()
+st.success("Your photograph is ready for NUSUK!")
 
 st.write("**Image size:** 480 × 640 pixels")
 
