@@ -350,7 +350,7 @@ if "processed_image" in st.session_state:
     st.success("Your photograph is ready for NUSUK!")
 
 st.write("**Image size:** 480 × 640 pixels")
-st.write(f"File size: {len(output.getvalue()) / 1024:.1f} KB")
+
 
 st.info("Please review your photograph against the Nusuk requirements below. If needed, use the adjustment sliders before downloading.")
 st.download_button(
