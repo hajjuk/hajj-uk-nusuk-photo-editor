@@ -177,7 +177,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 st.divider()
 
-st.markdown("### Prepare your photograph")
+st.markdown("### Let's prepare your photograph for NUSUK")
 st.write("We'll remove the background, replace it with white and prepare your image for NUSUK.")
 st.info("Final image: 480 × 640 pixels | JPEG | Under 1 MB")
 
