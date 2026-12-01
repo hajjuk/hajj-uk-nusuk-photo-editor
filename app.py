@@ -351,7 +351,7 @@ st.write("**Image size:** 480 × 640 pixels")
 st.write(f"**File size:** {file_size / 1024:.1f} KB")
 
 st.info("Please review your photograph against the Nusuk requirements below. If needed, use the adjustment sliders before downloading.")
-    st.download_button(
+st.download_button(
         label="Download NUSUK Photograph",
         data=output.getvalue(),
         file_name="hajj_nusuk_photo.jpg",
