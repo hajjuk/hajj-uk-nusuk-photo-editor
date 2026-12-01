@@ -347,6 +347,7 @@ if "processed_image" in st.session_state:
         quality -= 5
 
     file_size = output.tell()
+    jpeg_bytes = output.getvalue()
     st.success("Your photograph is ready for NUSUK!")
 
 st.write("**Image size:** 480 × 640 pixels")
@@ -355,7 +356,7 @@ st.write("**Image size:** 480 × 640 pixels")
 st.info("Please review your photograph against the Nusuk requirements below. If needed, use the adjustment sliders before downloading.")
 st.download_button(
         label="Download NUSUK Photograph",
-        data=output.getvalue(),
+        data=jpeg_bytes,
         file_name="hajj_nusuk_photo.jpg",
         mime="image/jpeg",
         type="primary"
