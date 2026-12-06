@@ -386,7 +386,7 @@ st.markdown("""
 <div class="app-header">
     <p class="eyebrow">HAJJ UK</p>
     <h1>HAJJ 2027</h1>
-    <h2>NUSUK Photo Preparation</h2>
+    <h2>NUSUK 2027 – Photo Assistant</h2>
     <p class="brandline">A HAJJ UK Service</p>
 </div>
 """, unsafe_allow_html=True)
