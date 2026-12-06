@@ -382,14 +382,23 @@ a { color:#8C693B !important; }
 </style>
 """, unsafe_allow_html=True)
 
-st.markdown("""
-<div class="app-header">
-    <p class="eyebrow">HAJJ UK</p>
-    <h1>HAJJ 2027</h1>
-    <h2>NUSUK 2027 – Photo Assistant</h2>
-    <p class="brandline">A HAJJ UK Service</p>
-</div>
-""", unsafe_allow_html=True)
+
+with open("hajj_uk_logo_header.webp", "rb") as logo_file:
+    logo_data = base64.b64encode(logo_file.read()).decode("utf-8")
+
+st.markdown(
+    f"""
+    <div class="app-header">
+        <img src="data:image/webp;base64,{logo_data}"
+             style="width:180px; max-width:60%; height:auto; display:block; margin:0 auto 25px;">
+        <h1>HAJJ 2027</h1>
+        <h2>NUSUK 2027 – Photo Assistant</h2>
+        <p class="brandline">A HAJJ UK Service</p>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
+
 
 st.markdown('<div class="intro-title">Prepare your NUSUK photograph</div>', unsafe_allow_html=True)
 st.markdown(
